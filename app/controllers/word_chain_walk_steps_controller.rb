@@ -12,52 +12,26 @@ class WordChainWalkStepsController < ApplicationController
   end
 
   def create
-    attributes = word_chain_walk_step_params
-    @word_chain_walk_step = @word_chain_walk.word_chain_walk_steps.build(attributes)
-    uploaded_image = attributes[:image]
+    uploaded_image = word_chain_walk_step_params[:image]
+    @word_chain_walk_step = @word_chain_walk.word_chain_walk_steps.build(word_chain_walk_step_params)
 
-    unless @word_chain_walk_step.valid?
-      render_create_error
-      return
-    end
+    if @word_chain_walk_step.save_with_image(uploaded_image)
+      if @word_chain_walk_step.normalize_last_char == "ん"
+        @word_chain_walk.finish
+        redirect_to word_chain_walk_completion_path(@word_chain_walk), notice: "しりとり散歩が完了しました。", status: :see_other
+      else
+        respond_to do |format|
+          flash.now.notice = "ことばを記録しました。"
+          @word_chain_walk_steps = @word_chain_walk.word_chain_walk_steps
 
-    begin
-      processed_image = ImageMetadataRemover.new(
-        uploaded_image,
-        content_type: @word_chain_walk_step.image.blob.content_type
-      ).call
-    rescue Vips::Error
-      @word_chain_walk_step.errors.add(:image, "画像を処理できませんでした")
-      render_create_error
-      return
-    end
-
-    processed_file = processed_image[:io]
-
-    begin
-      @word_chain_walk_step.image = processed_image
-
-      unless @word_chain_walk_step.save
-        render_create_error
-        return
-      end
-    ensure
-      processed_file.close!
-    end
-
-    if @word_chain_walk_step.normalize_last_char == "ん"
-      @word_chain_walk.finish
-      redirect_to word_chain_walk_completion_path(@word_chain_walk), notice: "しりとり散歩が完了しました。", status: :see_other
-    else
-      respond_to do |format|
-        flash.now.notice = "ことばを記録しました。"
-        @word_chain_walk_steps = @word_chain_walk.word_chain_walk_steps
-
-        format.turbo_stream
-        format.html do
-          redirect_to word_chain_walk_path(@word_chain_walk), notice: "ことばを記録しました。", status: :see_other
+          format.turbo_stream
+          format.html do
+            redirect_to word_chain_walk_path(@word_chain_walk), notice: "ことばを記録しました。", status: :see_other
+          end
         end
       end
+    else
+      render_create_error
     end
   end
 

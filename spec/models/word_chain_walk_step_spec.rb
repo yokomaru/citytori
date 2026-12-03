@@ -424,4 +424,59 @@ RSpec.describe WordChainWalkStep, type: :model do
       end
     end
   end
+
+  describe '#save_with_image' do
+    context '保存できる場合' do
+      it '有効な記録を画像付きで保存するとtrueを返すこと' do
+        uploaded_image = fixture_file_upload(
+          'spec/fixtures/files/test_metadata.jpg',
+          'image/jpeg'
+        )
+        step = word_chain_walk.word_chain_walk_steps.build(
+          word: 'りんご',
+          image: uploaded_image
+        )
+
+        expect(step.save_with_image(uploaded_image)).to be(true)
+        expect(step.reload.image).to be_attached
+      end
+
+      it 'JPEGとして渡されたPNGをPNGとして保存すること' do
+        uploaded_image = Rack::Test::UploadedFile.new(
+          Rails.root.join('spec/fixtures/files/transparent.png'),
+          'image/jpeg',
+          original_filename: 'transparent.jpg'
+        )
+        step = word_chain_walk.word_chain_walk_steps.build(
+          word: 'りんご',
+          image: uploaded_image
+        )
+
+        step.save_with_image(uploaded_image)
+
+        saved_image = step.reload.image
+        expect(saved_image.filename.to_s).to eq('transparent.png')
+        expect(saved_image.blob.content_type).to eq('image/png')
+      end
+    end
+
+    context '保存できない場合' do
+      it 'バリデーションエラーがある場合はfalseを返すこと' do
+        step = word_chain_walk.word_chain_walk_steps.build(word: 'りんご')
+
+        expect(step.save_with_image(nil)).to be(false)
+      end
+
+      it 'ImageMetadataRemoverでVips::Errorが発生した場合はfalseを返すこと' do
+        uploaded_image = fixture_file_upload('spec/fixtures/files/test_metadata.jpg', 'image/jpeg')
+        step = word_chain_walk.word_chain_walk_steps.build(word: 'りんご', image: uploaded_image)
+
+        remover = instance_double(ImageMetadataRemover)
+        allow(ImageMetadataRemover).to receive(:new).and_return(remover)
+        allow(remover).to receive(:call).and_raise(Vips::Error)
+
+        expect(step.save_with_image(uploaded_image)).to be(false)
+      end
+    end
+  end
 end
