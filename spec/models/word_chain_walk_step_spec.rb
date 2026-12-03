@@ -261,6 +261,21 @@ RSpec.describe WordChainWalkStep, type: :model do
     expect(step.errors[:image]).to include("はPNGまたはJPEG形式の画像にしてください")
   end
 
+  it 'WebPをJPEGとして渡しても無効であること' do
+    uploaded_image = Rack::Test::UploadedFile.new(
+      Rails.root.join('app/assets/images/walk-example.webp'),
+      'image/jpeg',
+      original_filename: 'webp.jpg'
+    )
+    step = word_chain_walk.word_chain_walk_steps.build(
+      word: 'りんご',
+      image: uploaded_image
+    )
+
+    expect(step).to be_invalid
+    expect(step.errors[:image]).to include('はPNGまたはJPEG形式の画像にしてください')
+  end
+
   it "完了していない散歩のメモを更新できること" do
     word_chain_walk_step = FactoryBot.create(:word_chain_walk_step, :with_image, word_chain_walk: word_chain_walk, word: 'りんご', memo: 'メモ更新前')
 

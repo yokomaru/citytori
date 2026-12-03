@@ -132,28 +132,6 @@ RSpec.describe 'WordChainWalkSteps', type: :request do
       end
     end
 
-    it 'WebPの実体をJPEGとして送っても登録できないこと' do
-      log_in(user)
-
-      expect do
-        post word_chain_walk_word_chain_walk_steps_path(word_chain_walk),
-            params: {
-              word_chain_walk_step: {
-                word: 'りんご',
-                memo: 'WebPテスト',
-                image: Rack::Test::UploadedFile.new(
-                  Rails.root.join('app/assets/images/walk-example.webp'),
-                  'image/jpeg',
-                  original_filename: 'webp.jpg'
-                )
-              }
-            }
-      end.not_to change(WordChainWalkStep, :count)
-
-      expect(response).to have_http_status(:unprocessable_content)
-    end
-
-
     context "他人の散歩の場合" do
       it '記録を追加できないこと' do
         log_in(user)
