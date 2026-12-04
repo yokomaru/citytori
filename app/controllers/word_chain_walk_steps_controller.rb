@@ -12,36 +12,26 @@ class WordChainWalkStepsController < ApplicationController
   end
 
   def create
+    uploaded_image = word_chain_walk_step_params[:image]
     @word_chain_walk_step = @word_chain_walk.word_chain_walk_steps.build(word_chain_walk_step_params)
 
-    unless @word_chain_walk_step.save
-     respond_to do |format|
-        format.turbo_stream do
-          render :create_error, status: :unprocessable_entity
-        end
-        format.html do
-          @word_chain_walk_steps = @word_chain_walk.word_chain_walk_steps.includes(image_attachment: :blob).order(id: :desc)
-          @locations = @word_chain_walk.word_chain_walk_steps.where.not(latitude: nil, longitude: nil).order(id: :desc).pluck(:latitude, :longitude)
-          render "word_chain_walks/show", status: :unprocessable_entity
+    if @word_chain_walk_step.save_with_image(uploaded_image)
+      if @word_chain_walk_step.normalize_last_char == "ん"
+        @word_chain_walk.finish
+        redirect_to word_chain_walk_completion_path(@word_chain_walk), notice: "しりとり散歩が完了しました。", status: :see_other
+      else
+        respond_to do |format|
+          flash.now.notice = "ことばを記録しました。"
+          @word_chain_walk_steps = @word_chain_walk.word_chain_walk_steps
+
+          format.turbo_stream
+          format.html do
+            redirect_to word_chain_walk_path(@word_chain_walk), notice: "ことばを記録しました。", status: :see_other
+          end
         end
       end
-
-      return
-    end
-
-    if @word_chain_walk_step.normalize_last_char == "ん"
-      @word_chain_walk.finish
-      redirect_to word_chain_walk_completion_path(@word_chain_walk), notice: "しりとり散歩が完了しました。", status: :see_other
     else
-      respond_to do |format|
-        flash.now.notice = "ことばを記録しました。"
-        @word_chain_walk_steps = @word_chain_walk.word_chain_walk_steps
-
-        format.turbo_stream
-        format.html do
-          redirect_to word_chain_walk_path(@word_chain_walk), notice: "ことばを記録しました。", status: :see_other
-        end
-      end
+      render_create_error
     end
   end
 
@@ -85,5 +75,18 @@ class WordChainWalkStepsController < ApplicationController
 
   def memo_params
     params.require(:word_chain_walk_step).permit(:memo)
+  end
+
+  def render_create_error
+    respond_to do |format|
+      format.turbo_stream do
+        render :create_error, status: :unprocessable_entity
+      end
+      format.html do
+        @word_chain_walk_steps = @word_chain_walk.word_chain_walk_steps.with_attached_image.order(id: :desc)
+        @locations = @word_chain_walk.word_chain_walk_steps.where.not(latitude: nil, longitude: nil).order(id: :desc).pluck(:latitude, :longitude)
+        render "word_chain_walks/show", status: :unprocessable_entity
+      end
+    end
   end
 end
