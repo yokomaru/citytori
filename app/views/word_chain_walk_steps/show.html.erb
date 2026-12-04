@@ -86,6 +86,17 @@
                 border-[#204D49]/10 sm:h-64
               "
             ></div>
+
+            <div class="mt-2 text-right text-sm font-medium">
+              <%= button_to word_chain_walk_word_chain_walk_step_location_path(@word_chain_walk, @word_chain_walk_step),
+                            method: :delete,
+                            data: {
+                              turbo_confirm: "位置情報を削除するため地図が表示されなくなります。よろしいですか？"
+                            },
+                            class: "walk-delete-button inline-flex min-h-11 items-center text-red-700 hover:text-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700" do %>
+                <span class="underline underline-offset-4">位置情報を削除</span>
+              <% end %>
+            </div>
           </section>
         <% end %>
       </div>
