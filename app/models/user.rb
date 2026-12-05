@@ -6,7 +6,7 @@ class User < ApplicationRecord
   validates :email, presence: true
   validates :name, presence: true
 
-  def self.find_or_create_from_omniauth(auth)
+  def self.find_or_create_from_omniauth!(auth)
     find_or_create_by!(
       provider: auth.provider,
       uid: auth.uid

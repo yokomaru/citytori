@@ -5,7 +5,7 @@ class SessionsController < ApplicationController
 
   def create
     auth = request.env["omniauth.auth"]
-    user = User.find_or_create_from_omniauth(auth)
+    user = User.find_or_create_from_omniauth!(auth)
     log_in(user)
     redirect_to root_path, notice: "ログインしました。"
   end

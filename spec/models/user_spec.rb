@@ -31,7 +31,7 @@ RSpec.describe User, type: :model do
     expect(user).to be_invalid
   end
 
-  describe '.find_or_create_from_omniauth' do
+  describe '.find_or_create_from_omniauth!' do
     let(:auth) do
       OmniAuth::AuthHash.new(
         provider: 'google_oauth2',
@@ -52,18 +52,18 @@ RSpec.describe User, type: :model do
           email: 'old@example.com',
           name: '既存ユーザー'
         )
-      user = described_class.find_or_create_from_omniauth(auth)
+      user = described_class.find_or_create_from_omniauth!(auth)
       expect(user).to eq(existing_user)
     end
 
     it 'providerとuidが一致するUserがない場合は新しいUserを作成すること' do
       expect {
-        described_class.find_or_create_from_omniauth(auth)
+        described_class.find_or_create_from_omniauth!(auth)
       }.to change(described_class, :count).by(1)
     end
 
     it 'auth情報がUserに保存されること' do
-      user = described_class.find_or_create_from_omniauth(auth)
+      user = described_class.find_or_create_from_omniauth!(auth)
       expect(user.provider).to eq('google_oauth2')
       expect(user.uid).to eq('12345')
       expect(user.email).to eq('test@example.com')
