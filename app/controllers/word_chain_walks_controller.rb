@@ -11,7 +11,7 @@ class WordChainWalksController < ApplicationController
                                                 .includes(image_attachment: :blob)
                                                 .order(:id)
     else
-      @word_chain_walk_step = @word_chain_walk.word_chain_walk_steps.build
+      @word_chain_walk_step = WordChainWalkStep.new(word_chain_walk: @word_chain_walk)
     end
   end
 
