@@ -49,6 +49,34 @@ RSpec.describe 'WordChainWalks', type: :system do
     end
   end
 
+  scenario '位置情報の保存設定を外すと位置情報なしで記録できること' do
+    log_in(user)
+    visit word_chain_walk_path(word_chain_walk)
+
+    begin
+      set_browser_geolocation(35.6586, 139.7454)
+
+      attach_file(
+        'word_chain_walk_step_image',
+        Rails.root.join('spec/fixtures/files/480x320.png'),
+        make_visible: true
+      )
+
+      within 'dialog[data-modal-target="modal"][open]' do
+        expect(page).to have_content('位置情報を取得できました')
+        uncheck 'この記録に位置情報を残す'
+        fill_in '見つけたことば', with: 'りんご'
+        click_button '写真とことばを記録する'
+      end
+
+      expect(page).to have_no_css('dialog[data-modal-target="modal"][open]')
+      latest_step = word_chain_walk.word_chain_walk_steps.reload.last
+      expect(latest_step).to have_attributes(latitude: nil, longitude: nil)
+    ensure
+      page.driver.browser.execute_cdp('Emulation.clearGeolocationOverride')
+    end
+  end
+
   scenario '位置情報を取得できなかった場合でも記録できること' do
     log_in(user)
     visit word_chain_walk_path(word_chain_walk)

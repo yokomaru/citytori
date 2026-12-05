@@ -9,6 +9,7 @@ export default class extends Controller {
     "successStatus",
     "failedStatus",
     "submit",
+    "keepLocation",
   ];
 
   connect() {
@@ -93,6 +94,8 @@ export default class extends Controller {
 
     this.latitudeTarget.value = "";
     this.longitudeTarget.value = "";
+    this.keepLocationTarget.checked = true;
+    this.toggleLocationFields();
 
     this.showLoading();
   }
@@ -105,5 +108,12 @@ export default class extends Controller {
   clearPositionWaitTimeout() {
     clearTimeout(this.positionWaitTimeout);
     this.positionWaitTimeout = null;
+  }
+
+  toggleLocationFields() {
+    const disabled = !this.keepLocationTarget.checked;
+
+    this.latitudeTarget.disabled = disabled;
+    this.longitudeTarget.disabled = disabled;
   }
 }
