@@ -22,6 +22,14 @@ body {
   font-family: var(--font-japanese-sans);
 }
 
+.app-icon {
+  display: inline-block;
+  box-sizing: content-box;
+  width: 1.25em;
+  height: 1em;
+  vertical-align: -0.125em;
+}
+
 body > :is(header, main, footer, #flash_messages) {
   flex-shrink: 0;
 }
@@ -983,6 +991,7 @@ main:has(.walk-index-page) {
   margin: 0 auto;
   padding-block: 16px 24px;
   border-bottom: dashed 1px #054643;
+  background-image: url("walk-target-background.png");
   background-position: center bottom;
   background-repeat: no-repeat;
   background-size: contain;
