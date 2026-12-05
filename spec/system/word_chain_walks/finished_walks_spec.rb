@@ -27,6 +27,29 @@ RSpec.describe 'FinishedWalks', type: :system do
     expect(page).to have_css('[data-controller="walk-map"]')
   end
 
+  scenario '散歩全体の地図に位置情報のある記録だけが元の番号で表示される' do
+    log_in(user)
+
+    FactoryBot.create(:word_chain_walk_step, :with_image, word_chain_walk: word_chain_walk, word: 'ごりら')
+    FactoryBot.create(
+      :word_chain_walk_step,
+      :with_image,
+      word_chain_walk: word_chain_walk,
+      word: 'らっこ',
+      latitude: 35.680959,
+      longitude: 139.767306
+    )
+    word_chain_walk.update!(finished_at: Time.current)
+
+    visit map_word_chain_walk_path(word_chain_walk)
+
+    within 'nav[aria-label="場所のある記録"]' do
+      expect(page).to have_link('1. りんご', exact: true)
+      expect(page).to have_link('3. らっこ', exact: true)
+      expect(page).to have_no_link('ごりら')
+    end
+  end
+
   scenario '地図のマーカーをクリックすると対応する記録の情報が表示される' do
     log_in(user)
 

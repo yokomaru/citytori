@@ -215,6 +215,58 @@ RSpec.describe WordChainWalkStep, type: :model do
     end
   end
 
+  describe "#located?" do
+    context "緯度と経度が両方ある場合" do
+      it "位置情報があると判定されること" do
+        word_chain_walk_step =
+          FactoryBot.build(
+            :word_chain_walk_step,
+            latitude: 35.68123,
+            longitude: 139.767125
+          )
+
+        expect(word_chain_walk_step.located?).to be true
+      end
+    end
+
+    context "緯度と経度が片方だけある場合" do
+      it "緯度だけでは位置情報がないと判定されること" do
+        word_chain_walk_step =
+          FactoryBot.build(
+            :word_chain_walk_step,
+            latitude: 35.681236,
+            longitude: nil
+          )
+
+        expect(word_chain_walk_step.located?).to be false
+      end
+
+      it "経度だけでは位置情報がないと判定されること" do
+        word_chain_walk_step =
+          FactoryBot.build(
+            :word_chain_walk_step,
+            latitude: nil,
+            longitude: 139.767125
+          )
+
+        expect(word_chain_walk_step.located?).to be false
+      end
+    end
+
+    context "緯度と経度が両方ない場合" do
+      it "位置情報がないと判定されること" do
+        word_chain_walk_step =
+          FactoryBot.build(
+            :word_chain_walk_step,
+            latitude: nil,
+            longitude: nil
+          )
+
+        expect(word_chain_walk_step.located?).to be false
+      end
+    end
+  end
+
   it '10MBの画像は有効である' do
     step = FactoryBot.build(:word_chain_walk_step, word_chain_walk: word_chain_walk, word: 'りんご')
 

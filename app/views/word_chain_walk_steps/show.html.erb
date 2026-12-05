@@ -72,7 +72,7 @@
           <% end %>
         </section>
 
-        <% if @word_chain_walk_step.latitude.present? && @word_chain_walk_step.longitude.present? %>
+        <% if @word_chain_walk_step.located? %>
           <section class="border-t border-[#D9E4E1] pt-6">
             <h2 class="text-lg font-bold text-[#204D49]">見つけた場所</h2>
 

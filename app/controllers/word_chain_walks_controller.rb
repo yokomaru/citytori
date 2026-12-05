@@ -20,13 +20,13 @@ class WordChainWalksController < ApplicationController
 
     @word_chain_walk_steps = @word_chain_walk.word_chain_walk_steps.includes(image_attachment: :blob).order(id: :desc)
 
-    if @word_chain_walk_steps.none? { |step| step.latitude.present? && step.longitude.present? }
+    if @word_chain_walk_steps.none?(&:located?)
       redirect_to @word_chain_walk, alert: "位置情報が記録されていないため、地図を表示できません。"
       return
     end
 
     @locations = @word_chain_walk_steps.reverse_each.with_index(1).filter_map do |step, number|
-      next unless step.latitude.present? && step.longitude.present?
+      next unless step.located?
       {
         number: number,
         word: step.word,
@@ -38,7 +38,7 @@ class WordChainWalksController < ApplicationController
       }
     end
     @selected_step = @word_chain_walk_steps.find do |step|
-      step.id.to_s == params[:selected_step] && step.latitude.present? && step.longitude.present?
+      step.id.to_s == params[:selected_step] && step.located?
     end
   end
 
