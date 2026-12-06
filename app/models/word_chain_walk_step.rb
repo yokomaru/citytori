@@ -49,7 +49,7 @@ class WordChainWalkStep < ApplicationRecord
       processed_image = ImageMetadataRemover.new(image, content_type: self.image.blob.content_type).call
       processed_file = processed_image[:io]
       self.image = processed_image
-      save
+      save_with_completion
     rescue Vips::Error
       errors.add(:image, "画像を処理できませんでした")
       false
@@ -104,5 +104,17 @@ class WordChainWalkStep < ApplicationRecord
     return if latitude.present? && longitude.present?
 
     errors.add(:base, "緯度と経度は両方入力してください")
+  end
+
+  def save_with_completion
+    transaction do
+      save!
+      word_chain_walk.finish! if normalize_last_char == "ん"
+      true
+    end
+  rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotSaved
+    word_chain_walk.reload
+    errors.add(:base, "ことばを保存できませんでした") if errors.empty?
+    false
   end
 end

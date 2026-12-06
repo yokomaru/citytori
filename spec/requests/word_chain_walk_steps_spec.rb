@@ -172,6 +172,25 @@ RSpec.describe 'WordChainWalkSteps', type: :request do
         expect(response).to redirect_to(word_chain_walk_completion_path(word_chain_walk))
       end
     end
+
+    context '散歩の自動完了に失敗した場合' do
+      it '422とエラーを返し、進行中の散歩画面を表示すること' do
+        log_in(user)
+        word_chain_walk.update!(started_at: 1.day.from_now)
+
+        post word_chain_walk_word_chain_walk_steps_path(word_chain_walk),
+            params: {
+              word_chain_walk_step: {
+                word: 'りぼん',
+                image: attached_image
+              }
+            }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include('ことばを保存できませんでした')
+        expect(response.body).to include('しりとり散歩中')
+      end
+    end
   end
 
   describe 'GET /word_chain_walks/:word_chain_walk_id/word_chain_walk_steps/:id' do

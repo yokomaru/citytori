@@ -16,8 +16,7 @@ class WordChainWalkStepsController < ApplicationController
     @word_chain_walk_step = @word_chain_walk.word_chain_walk_steps.build(word_chain_walk_step_params)
 
     if @word_chain_walk_step.save_with_image(uploaded_image)
-      if @word_chain_walk_step.normalize_last_char == "ん"
-        @word_chain_walk.finish
+      if @word_chain_walk.finished?
         redirect_to word_chain_walk_completion_path(@word_chain_walk), notice: "しりとり散歩が完了しました。", status: :see_other
       else
         respond_to do |format|

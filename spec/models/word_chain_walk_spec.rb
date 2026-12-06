@@ -182,6 +182,42 @@ RSpec.describe WordChainWalk, type: :model do
     end
   end
 
+  describe "#finish!" do
+    context "進行中の場合" do
+      it 'finish!を実行すると終了状態になること' do
+        word_chain_walk = FactoryBot.create(:word_chain_walk, finished_at: nil)
+
+        expect(word_chain_walk.finish!).to be true
+        expect(word_chain_walk.reload).to be_finished
+      end
+    end
+
+    context "完了済みの場合" do
+      it '例外が発生し、finished_atを上書きしないこと' do
+        word_chain_walk = FactoryBot.create(:word_chain_walk, finished_at: 1.day.ago)
+        finished_at = word_chain_walk.finished_at
+
+        expect do
+          word_chain_walk.finish!
+        end.to raise_error(ActiveRecord::RecordInvalid)
+
+        expect(word_chain_walk.reload.finished_at).to eq(finished_at)
+      end
+    end
+
+    context "完了日時が開始日時より前になる場合" do
+      it '例外が発生し、終了状態にならないこと' do
+        word_chain_walk = FactoryBot.create(:word_chain_walk, started_at: 1.day.from_now)
+
+        expect do
+          word_chain_walk.finish!
+        end.to raise_error(ActiveRecord::RecordInvalid)
+
+        expect(word_chain_walk.reload).not_to be_finished
+      end
+    end
+  end
+
   describe "進行中の散歩は1つのみ作成可能" do
     context "既存の進行中の散歩がない場合" do
       it '進行中の散歩を作成できる' do
