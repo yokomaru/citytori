@@ -473,6 +473,36 @@ RSpec.describe WordChainWalkStep, type: :model do
         expect(saved_image.filename.to_s).to eq('transparent.png')
         expect(saved_image.blob.content_type).to eq('image/png')
       end
+
+      it '「ん」で終わることばを保存すると散歩が完了すること' do
+        uploaded_image = fixture_file_upload(
+          'spec/fixtures/files/test_metadata.jpg',
+          'image/jpeg'
+        )
+        step = word_chain_walk.word_chain_walk_steps.build(
+          word: 'りぼん',
+          image: uploaded_image
+        )
+
+        expect(step.save_with_image(uploaded_image)).to be(true)
+        expect(step.reload.image.download).not_to be_empty
+        expect(word_chain_walk.reload).to be_finished
+      end
+
+      it '末尾の伸ばし棒を除くと「ん」で終わることばを保存すると散歩が完了すること' do
+        uploaded_image = fixture_file_upload(
+          'spec/fixtures/files/test_metadata.jpg',
+          'image/jpeg'
+        )
+        step = word_chain_walk.word_chain_walk_steps.build(
+          word: 'りぼんー',
+          image: uploaded_image
+        )
+
+        expect(step.save_with_image(uploaded_image)).to be(true)
+        expect(step.reload.image.download).not_to be_empty
+        expect(word_chain_walk.reload).to be_finished
+      end
     end
 
     context '保存できない場合' do
@@ -491,6 +521,26 @@ RSpec.describe WordChainWalkStep, type: :model do
         allow(remover).to receive(:call).and_raise(Vips::Error)
 
         expect(step.save_with_image(uploaded_image)).to be(false)
+      end
+
+      it '散歩の完了に失敗した場合は記録も保存されないこと' do
+        word_chain_walk.update!(started_at: 1.day.from_now)
+
+        uploaded_image = fixture_file_upload(
+          'spec/fixtures/files/test_metadata.jpg',
+          'image/jpeg'
+        )
+        step = word_chain_walk.word_chain_walk_steps.build(
+          word: 'りぼん',
+          image: uploaded_image
+        )
+
+        expect do
+          expect(step.save_with_image(uploaded_image)).to be(false)
+        end.not_to change(described_class, :count)
+
+        expect(word_chain_walk).not_to be_finished
+        expect(word_chain_walk.reload).not_to be_finished
       end
     end
   end
