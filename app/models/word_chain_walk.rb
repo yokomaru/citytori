@@ -31,6 +31,10 @@ class WordChainWalk < ApplicationRecord
     update(finished_at: Time.current)
   end
 
+  def finish!
+    update!(finished_at: Time.current)
+  end
+
   def finished?
     finished_at.present?
   end
