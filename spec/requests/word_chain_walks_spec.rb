@@ -102,6 +102,42 @@ RSpec.describe 'WordChainWalks', type: :request do
 
         expect(flash[:alert]).to eq("進行中の散歩があります。新しい散歩を始めるには現在の散歩を終了してください。")
       end
+
+      it '保存時にRecordNotUniqueが発生した場合は進行中の散歩にリダイレクトすること' do
+        user = FactoryBot.create(:user)
+        log_in(user)
+        active_word_chain_walk = nil
+        word_chain_walk = user.word_chain_walks.build
+
+        allow(User).to receive(:find_by).with(id: user.id).and_return(user)
+        allow(user.word_chain_walks).to receive(:build).and_return(word_chain_walk)
+        allow(word_chain_walk).to receive(:save) do
+          active_word_chain_walk = FactoryBot.create(:word_chain_walk, user: user)
+          raise ActiveRecord::RecordNotUnique
+        end
+
+        post word_chain_walks_path
+
+        expect(response).to have_http_status(:see_other)
+        expect(response).to redirect_to(word_chain_walk_path(active_word_chain_walk))
+        expect(flash[:alert]).to eq("進行中の散歩があります。新しい散歩を始めるには現在の散歩を終了してください。")
+      end
+
+      it '保存時にRecordNotUniqueが発生したが、進行中の散歩がない場合はホームにリダイレクトすること' do
+        user = FactoryBot.create(:user)
+        log_in(user)
+        word_chain_walk = user.word_chain_walks.build
+
+        allow(User).to receive(:find_by).with(id: user.id).and_return(user)
+        allow(user.word_chain_walks).to receive(:build).and_return(word_chain_walk)
+        allow(word_chain_walk).to receive(:save).and_raise(ActiveRecord::RecordNotUnique)
+
+        post word_chain_walks_path
+
+        expect(response).to have_http_status(:see_other)
+        expect(response).to redirect_to(root_path)
+        expect(flash[:alert]).to eq("散歩を開始できませんでした。もう一度お試しください。")
+      end
     end
 
     context 'ログインしていない場合' do
