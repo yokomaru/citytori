@@ -541,6 +541,7 @@ RSpec.describe WordChainWalkStep, type: :model do
 
         expect(word_chain_walk).not_to be_finished
         expect(word_chain_walk.reload).not_to be_finished
+        expect(step.errors[:base]).to include('ことばを保存できませんでした')
       end
     end
   end

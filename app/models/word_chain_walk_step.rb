@@ -114,6 +114,7 @@ class WordChainWalkStep < ApplicationRecord
     end
   rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotSaved
     word_chain_walk.reload
+    errors.add(:base, "ことばを保存できませんでした") if errors.empty?
     false
   end
 end
