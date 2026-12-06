@@ -1,5 +1,6 @@
 class User < ApplicationRecord
   has_many :word_chain_walks, dependent: :destroy
+  has_one :active_word_chain_walk, -> { active }, class_name: "WordChainWalk"
 
   validates :provider, presence: true, uniqueness: { scope: :uid }
   validates :uid, presence: true

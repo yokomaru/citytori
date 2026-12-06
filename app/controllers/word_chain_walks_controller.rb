@@ -43,7 +43,7 @@ class WordChainWalksController < ApplicationController
   end
 
   def create
-    active_word_chain_walk = current_user.word_chain_walks.active.first
+    active_word_chain_walk = current_user.active_word_chain_walk
 
     if active_word_chain_walk
       redirect_to word_chain_walk_path(active_word_chain_walk), alert: "進行中の散歩があります。新しい散歩を始めるには現在の散歩を終了してください。", status: :see_other

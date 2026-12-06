@@ -4,7 +4,7 @@
   <%= render "home/how_to_play_content" %>
 
   <div class="mt-8 text-center">
-    <% active_walk = current_user.word_chain_walks.active.first if logged_in? %>
+    <% active_walk = current_user.active_word_chain_walk if logged_in? %>
 
     <% if active_walk %>
       <%= link_to "散歩を再開する", word_chain_walk_path(active_walk), class: "landing-cta landing-cta--secondary max-w-xs" %>
